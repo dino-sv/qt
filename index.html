@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARCADE</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Poppins&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  height:100vh;
+  background-color:#8b0000;
+  background-image:
+    linear-gradient(0deg, rgba(255,0,0,0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,0,0,0.2) 1px, transparent 1px),
+    linear-gradient(45deg, #ff4d4d 25%, transparent 25%, transparent 75%, #ff4d4d 75%, #ff4d4d),
+    linear-gradient(45deg, #ff1a1a 25%, transparent 25%, transparent 75%, #ff1a1a 75%, #ff1a1a);
+  background-size:20px 20px,20px 20px,80px 80px,80px 80px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:'Press Start 2P',cursive;
+  overflow:hidden;
+}
+.scanlines::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:linear-gradient(rgba(255,255,255,.05) 50%,rgba(0,0,0,.2) 50%);
+  background-size:100% 4px;
+  pointer-events:none;
+}
+.arcade{
+  width:95%;
+  max-width:600px;
+  background:#120000;
+  border:10px solid #ff1e56;
+  border-radius:22px;
+  box-shadow:0 0 60px #ff1e56,inset 0 0 30px rgba(255,30,86,.5);
+  padding:24px;
+  color:#fff;
+  text-align:center;
+}
+h1{
+  font-size:18px;
+  color:#ffd36a;
+  text-shadow:0 0 12px #ff1e56;
+  margin-bottom:16px;
+}
+.screen{display:none}
+.active{display:block}
+.box{
+  background:#000;
+  border:6px solid #ff1e56;
+  padding:20px;
+  margin:16px 0;
+}
+button{
+  font-family:'Press Start 2P';
+  background:#ffd36a;
+  border:none;
+  padding:14px 22px;
+  margin:10px;
+  cursor:pointer;
+}
+button:hover{background:#ff9f45}
+.choice button{width:140px}
+textarea{
+  width:100%;
+  height:340px;
+  background:#000;
+  color:#ffb3c6;
+  border:6px solid #ff1e56;
+  padding:18px;
+  font-family:'Poppins';
+  font-size:15px;
+  line-height:1.8;
+  resize:none;
+}
+.popup{
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  background:#120000;
+  border:6px solid #ff1e56;
+  padding:28px;
+  box-shadow:0 0 50px #ff1e56;
+  display:none;
+  z-index:10;
+}
+.progress{
+  height:10px;
+  background:#400000;
+  border:2px solid #ff1e56;
+  margin-bottom:10px;
+}
+.bar{
+  height:100%;
+  width:0%;
+  background:#ffd36a;
+}
+</style>
+</head>
+<body class="scanlines">
+<div class="arcade">
+<div class="progress"><div class="bar" id="bar"></div></div><!-- START --><div class="screen active" id="s1">
+  <h1>RED ARCADE</h1>
+  <div class="box">INSERT COIN ❤️🦖</div>
+  <button onclick="go(2)">START GAME ▶</button>
+</div><!-- NAME --><div class="screen" id="s2">
+  <h1>PLAYER LOADED</h1>
+  <div class="box">
+    <input id="name" placeholder="enter your name" style="padding:12px;font-family:Poppins;font-size:16px;width:80%;text-align:center">
+  </div>
+  <button onclick="saveName()">CONFIRM ▶</button>
+</div><!-- CHARACTER SELECT --><div class="screen" id="s3">
+  <h1>CHOOSE YOUR CHARACTER</h1>
+  <div class="box choice" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+    <button onclick="chooseChar('miffy')" style="display:flex;flex-direction:column;align-items:center">
+      <img src="https://i.imgur.com/PzUisgY.jpeg" width="64"><br>MIFFY
+    </button>
+    <button onclick="chooseChar('snoopy')" style="display:flex;flex-direction:column;align-items:center">
+      <img src="https://i.imgur.com/FzOvdoW.jpeg" width="64"><br>SNOOPY
+    </button>
+    <button onclick="chooseChar('dino')" style="display:flex;flex-direction:column;align-items:center">
+      <img src="https://i.imgur.com/I0egH8Q.jpeg" width="64"><br>DINOSAUR
+    </button>
+  </div>
+</div><!-- LEVEL 1 --><div class="screen" id="s4">
+  <h1>LEVEL 1: NOTICING</h1>
+  <div class="box">sometimes i catch myself looking your way.</div>
+  <div class="choice">
+    <button onclick="next()">YES</button>
+    <button onclick="next()">NO</button>
+  </div>
+</div><!-- LEVEL 2 --><div class="screen" id="s5">
+  <h1>LEVEL 2: THINKING</h1>
+  <div class="box">you cross my mind even on ordinary days.</div>
+  <div class="choice">
+    <button onclick="next()">YES</button>
+    <button onclick="next()">NO</button>
+  </div>
+</div><!-- LEVEL 3 MINI GAME --><div class="screen" id="s6">
+  <h1>LEVEL 3: COLLECT THE COURAGE</h1>
+  <div class="box">tap the heart 5 times</div>
+  <button onclick="tap()">❤️</button>
+  <p id="count">0 / 5</p>
+</div><!-- LEVEL 4 MUSIC --><div class="screen" id="s7">
+  <h1>LEVEL 4: SOUNDTRACK</h1>
+  <div class="box">
+    🎵 captivated — iv of spades
+    <iframe width="100%" height="200" src="https://www.youtube.com/embed/KrnmBZiM-Fs" allowfullscreen></iframe>
+    <p style="font-family:Poppins;font-style:italic">
+      this song feels like liking someone quietly —
+      wanting to get closer without knowing how.
+      it made me think of you.
+    </p>
+  </div>
+  <button onclick="next()">NEXT ▶</button>
+</div><!-- LEVEL 5 --><div class="screen" id="s8">
+  <h1>LEVEL 5: CONFESSION</h1>
+  <textarea id="letter" readonly></textarea>
+</div>
+</div><div class="popup" id="popup">
+thank you for lending your time<br><br>
+just to read this ❤️
+</div><script>
+let screen=1,player='',hearts=0,theme='red';
+const bar=document.getElementById('bar');
+function go(n){screen=n;show()}
+function next(){screen++;show()}
+function show(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+screen).classList.add('active');
+  bar.style.width=((screen-1)/7*100)+'%';
+  if(screen===8) typeLetter();
+}
+function saveName(){
+  const n=document.getElementById('name').value.trim();
+  if(!n) return alert('enter your name ❤️');
+  player=n; next();
+}
+function chooseChar(c){
+  if(c==='miffy') setTheme('#ffb6c1','#ff69b4');
+  if(c==='dino') setTheme('#7CFF7C','#1f7a1f');
+  if(c==='snoopy') setTheme('#ffffff','#111111');
+  next();
+}
+function setTheme(bg,accent){
+  document.body.style.background=`repeating-linear-gradient(45deg,${accent} 0 10px,${bg} 10px 20px),radial-gradient(circle at top,${bg},${accent})`;
+  const arcade=document.querySelector('.arcade');
+  arcade.style.borderColor=accent;
+  arcade.style.boxShadow=`0 0 60px ${accent}, inset 0 0 30px ${bg}`;
+}
+function tap(){
+  hearts++;
+  document.getElementById('count').innerText=hearts+' / 5';
+  if(hearts>=5) next();
+}
+const confession=`hey ${player}.
+my heart’s been trying to tell me something for a while now,
+and i think i finally listened.
+
+i keep thinking about you.
+like… a lot.
+
+and yeah, you’re really cute—
+but it’s more than that.
+
+it’s the way you smile without realizing it.
+the way you talk about the smallest things like they matter.
+the way you’re kind, even when no one’s watching.
+
+you make me want to be softer.
+braver.
+more honest.
+
+okay.
+here it is—
+
+i like you.
+because you’re you.
+and telling you this is more than enough.`;
+let i=0;
+function typeLetter(){
+  const box=document.getElementById('letter');
+  box.value=''; i=0;
+  const t=setInterval(()=>{
+    box.value+=confession.charAt(i);
+    box.scrollTop=box.scrollHeight;
+    i++;
+    if(i>=confession.length){
+      clearInterval(t);
+      setTimeout(()=>popup.style.display='block',1200);
+    }
+  },35);
+}
+</script></body>
+  </html>
